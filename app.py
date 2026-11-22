@@ -116,7 +116,7 @@ Kostet jede Bestellung einen festen Betrag, egal wie viel bestellt wird (**Fixko
 with st.expander("So funktioniert die Bestellschwelle", expanded=True):
     st.markdown(
         """
-1. **Zustand:** die **Bestandsposition** z = Bestand + Bestelltes (noch unterwegs) − Rückstand. Sie fasst Lager und Pipeline zusammen; die Bestellung hängt im Modell der Demo nur an z (gegen die Rechnung mit vollem Pipeline-Zustand geprüft).
+1. **Zustand:** die **Bestandsposition** (Inventory Position) z = Bestand + Bestelltes (noch unterwegs) − Rückstand (Backorder). Sie fasst Lager und Pipeline zusammen; die Bestellung hängt im Modell der Demo nur an z (gegen die Rechnung mit vollem Pipeline-Zustand geprüft).
 2. **Rückwärtsrechnung:** Für jede Position vergleicht die DP „nicht bestellen“ mit „bis y bestellen“ (Fixkosten K plus die erwarteten Folgekosten W(y)) und nimmt das Billigere.
 3. **Ergebnis:** In allen 1.464 Zellen des Messrasters (Lieferzeit 0 bis 3, p/h in sechs Stufen, K = 0 bis 30) hat die DP-Politik genau die Form (s, S): bestelle genau dann, wenn z ≤ s ist, und dann bis S. Das ist ein **Messbefund im Modell der Demo**, kein Satz (siehe ⚠️).
 4. **Preis der einen Schwelle:** Base-Stock (s = S − 1) bestellt in 95 % der Perioden (Nachfrage über 0 mit Wahrscheinlichkeit 1 − e⁻³). Das sind bei großem K überwiegend Fixkosten, die die zweite Schwelle spart.
@@ -442,7 +442,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $D_{L+1}$ | Nachfrage über $L + 1$ Perioden (Summe von $L + 1$ unabhängigen Poisson-Größen) |
 | $G(y)$ | erwartete Kosten für Lager und Fehlmengen einer Bestellung bis $y$ |
 | $v(z)$ | relative Restkosten vor der Bestellung, $g$ die Durchschnittskosten je Periode |
-| $s$, $S$ | Bestellschwelle und Bestellziel der Politik |
+| $s$, $S$ | Bestellpunkt und Bestellniveau der Politik |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/bestellschwelle-erklaert.html#fachleute)
         """
@@ -459,7 +459,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $D_{L+1}$ | Nachfrage über $L + 1$ Perioden (Summe von $L + 1$ unabhängigen Poisson-Größen) |
 | $G(y)$ | erwartete Kosten für Lager und Fehlmengen einer Bestellung bis $y$ |
 | $v(z)$ | relative Restkosten vor der Bestellung, $g$ die Durchschnittskosten je Periode |
-| $s$, $S$ | Bestellschwelle und Bestellziel der Politik |
+| $s$, $S$ | Bestellpunkt (Reorder Point, hier auch Bestellschwelle) und Bestellniveau (Order-up-to Level, hier auch Bestellziel) der Politik |
 
 **Kosten einer Bestellung bis $y$** (fallen $L + 1$ Perioden später an):
 
