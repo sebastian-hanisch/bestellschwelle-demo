@@ -278,7 +278,7 @@ def convexity_cell(L: int, ph: int, K: float, Q: int = C.DEFAULT_Q) -> dict:
 
 
 def lot_costs(model: D.Model, K: float, lots=range(1, C.LOT_MAX + 1), s_lo: int = -14, s_hi: int = 39) -> dict[int, tuple[float, int]]:
-    """Bestes s je Losgröße Q = S - s: {Q: (g, s)} (exakte Auswertung jeder (s, s + Q)-Politik)."""
+    """Bestes s je Mindestbestellmenge Q = S - s: {Q: (g, s)} (exakte Auswertung jeder (s, s + Q)-Politik)."""
     out = {}
     for lot in lots:
         best = (float("inf"), 0)
@@ -304,7 +304,7 @@ def lot_parts(model: D.Model, lots=range(1, C.LOT_MAX + 1), s_lo: int = -14, s_h
 
 
 def best_s_per_lot(parts, K: float) -> dict[int, tuple[float, int]]:
-    """Aus `lot_parts` das beste s je Losgröße bei Fixkosten K: {Q: (g, s)}."""
+    """Aus `lot_parts` das beste s je Mindestbestellmenge bei Fixkosten K: {Q: (g, s)}."""
     ls, ss, gs, fs = parts
     g = gs + K * fs
     out = {}
@@ -316,7 +316,7 @@ def best_s_per_lot(parts, K: float) -> dict[int, tuple[float, int]]:
 
 
 def lot_experiment(L: int, ph: int, K: float, Q: int = C.DEFAULT_Q) -> dict:
-    """Textfalle im Modell der Demo: Die Losgröße S - s der DP um den Faktor 2 daneben (halbiert, verdoppelt; je bestes s) und der Parameter K um den
+    """Textfalle im Modell der Demo: Die Mindestbestellmenge S - s der DP um den Faktor 2 daneben (halbiert, verdoppelt; je bestes s) und der Parameter K um den
     Faktor 2 daneben (Politik für 2 K bzw. K / 2, bewertet mit dem wahren K). Prozent der DP-Kosten; dazu bezogen auf die Mehrkosten durch Fixkosten."""
     model = model_for(L, ph, Q)
     g, q, *_ = D.rvi(model, K)
@@ -453,8 +453,8 @@ def verdict_cycle(r: CycleResult) -> tuple[str, str]:
 
 
 def verdict_lot(lot: dict) -> tuple[str, str]:
-    """Textfalle im Modell der Demo: Losgröße S - s halbiert/verdoppelt und Parameter K halbiert/verdoppelt (Prozent der DP-Kosten)."""
-    return "info", (f"Im Modell der Demo (Politik (s, S) = ({lot['s']}, {lot['S']}), Losgröße {lot['lot']}) kostet die halbe Losgröße ({lot['half']['lot']}) "
+    """Textfalle im Modell der Demo: Mindestbestellmenge S - s halbiert/verdoppelt und Parameter K halbiert/verdoppelt (Prozent der DP-Kosten)."""
+    return "info", (f"Im Modell der Demo (Politik (s, S) = ({lot['s']}, {lot['S']}), Mindestbestellmenge S − s = {lot['lot']}) kostet die halbe Mindestbestellmenge ({lot['half']['lot']}) "
                     f"{_de(lot['half']['pct'])} % und die doppelte ({lot['double']['lot']}) {_de(lot['double']['pct'])} % mehr; die Politik für 2 K kostet "
                     f"{_de(lot['param_x2']['pct'])} %, die für K / 2 {_de(lot['param_half']['pct'])} % mehr (je bestes s, bewertet mit dem wahren K). "
                     "Das gilt für diese Zelle, nicht für die deterministische Kurve.")

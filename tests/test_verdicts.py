@@ -122,8 +122,8 @@ def test_verdict_lot_names_all_four_numbers():
     lot = {"s": 6, "S": 14, "lot": 8, "half": {"lot": 4, "pct": 11.57}, "double": {"lot": 16, "pct": 15.32},
            "param_x2": {"pct": 2.56}, "param_half": {"pct": 1.51}}
     kind, text = ev.verdict_lot(lot)
-    assert kind == "info" and "(s, S) = (6, 14), Losgröße 8" in text
-    assert "halbe Losgröße (4) 11,6 %" in text and "doppelte (16) 15,3 %" in text and "2 K kostet 2,6 %" in text and "K / 2 1,5 %" in text
+    assert kind == "info" and "(s, S) = (6, 14), Mindestbestellmenge S − s = 8" in text
+    assert "halbe Mindestbestellmenge (4) 11,6 %" in text and "doppelte (16) 15,3 %" in text and "2 K kostet 2,6 %" in text and "K / 2 1,5 %" in text
 
 
 def test_verdict_hand():

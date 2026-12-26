@@ -336,8 +336,9 @@ with tab_k:
         st.markdown("**s und S der DP** über K")
         st.plotly_chart(V.build_sS_over_K(sw), width="stretch", key="sS_K")
     with c2:
-        st.markdown("**Losgröße S − s gegen EOQ-Menge** √(2 K μ / h)")
+        st.markdown("**Mindestbestellmenge S − s gegen EOQ-Menge** √(2 K μ / h)")
         st.plotly_chart(V.build_lot_vs_eoq(sw, model.mu, model.spec.h), width="stretch", key="lot_eoq")
+        st.caption("Bei reiner (s, S)-Form wird bis S bestellt, also S − z Stück (z = Position beim Bestellen, höchstens s) und damit mindestens S − s; greift die Bestellgrenze Q, sind es höchstens Q Stück je Bestellung.")
     mask = sw.K >= C.EOQ_MIN_K
     ratios = list(sw.lot[mask] / np.sqrt(2 * sw.K[mask] * model.mu / model.spec.h))
     kind, text = ev.verdict_eoq(ratios)
@@ -384,19 +385,20 @@ with tab_eoq:
 
     st.subheader("Im Modell der Demo (zufällige Nachfrage)")
     if settings.K > 0:
-        with st.spinner("Bewertet alle Losgrößen S − s = 1 bis 30 mit bestem s (etwa eine halbe Sekunde, dann zwischengespeichert) ..."):
+        with st.spinner("Bewertet alle Mindestbestellmengen S − s = 1 bis 30 mit bestem s (etwa eine halbe Sekunde, dann zwischengespeichert) ..."):
             lot_p = _lot_parts(settings.L, settings.ph, settings.Q)
         best_lot = ev.best_s_per_lot(lot_p, settings.K)
         g_best = min(v_[0] for v_ in best_lot.values())
         lots = sorted(best_lot)
         st.plotly_chart(V.build_lot_curve(lots, [100.0 * (best_lot[l_][0] / g_best - 1.0) for l_ in lots]), width="stretch", key="lot_curve")
-        st.caption(f"Mehrkosten je Losgröße S − s (bestes s je Losgröße) gegenüber der besten Losgröße; EOQ-Menge √(2 K μ / h) = {de(float(np.sqrt(2 * settings.K * model.mu / model.spec.h)), 2)}. "
-                   "Um das Optimum ist die Kurve flach, nach rechts steigt sie nur langsam.")
+        st.caption(f"Mehrkosten je Mindestbestellmenge S − s (mit dem jeweils besten s) gegenüber dem besten S − s; EOQ-Menge √(2 K μ / h) = {de(float(np.sqrt(2 * settings.K * model.mu / model.spec.h)), 2)}. "
+                   "Um das Optimum ist die Kurve flach, nach rechts steigt sie nur langsam."
+                   + (f" Je Bestellung werden höchstens Q = {settings.Q} Stück bestellt; bei S − s über Q ist S − s deshalb nicht mehr die Mindestbestellmenge." if settings.Q < C.LOT_MAX else ""))
         lot = ev.lot_experiment(settings.L, settings.ph, settings.K, settings.Q)
         kind, text = ev.verdict_lot(lot)
         getattr(st, kind)(text)
     else:
-        st.info("Bei K = 0 ist die Losgröße S − s = 1 (Base-Stock); der Vergleich beginnt bei K > 0.")
+        st.info("Bei K = 0 ist S − s = 1 (Base-Stock); der Vergleich beginnt bei K > 0.")
 
     st.subheader("🔬 Experiment 5: Feste Zykluslänge gegen die Schwelle s")
     st.markdown("Die **Zyklus-Politik** (R, S) bestellt alle T Perioden bis S (nur wenn seither Nachfrage aufgetreten ist), dazwischen nie. T = 1 ist Base-Stock. Beste Wahl von T und S je K, ohne Bestellgrenze gerechnet.")
@@ -419,7 +421,7 @@ st.markdown(
 | **Nachfrage i. i. d., Poisson, Mittel 3** | Schwankt die Nachfrage mit der Zeit oder gibt es Trend, ist die Position kein ausreichender Zustand mehr; nicht gemessen. | Nachfolger-Stück der Reihe (Zustand wächst) |
 | **Rückstand statt verlorener Verkäufe** | Bei verlorenen Verkäufen ändert sich die Kostenfunktion; in dieser Demo nicht gerechnet. | Stück der Reihe zu verlorenen Verkäufen |
 | **Bestellgrenze greift praktisch nie** | Bei Q = 10 und hohem K liegt die Politik an der Grenze; die reine (s, S)-Form gilt dann nicht mehr überall (der Regler zeigt es). | Regler „Bestellgrenze“ |
-| **(s, S) als Messbefund** | Nach Feinberg ist (s, S) unter Rückstand, Lieferzeit null, konvexen Kosten und unbeschränkter Bestellmenge optimal; bei endlichem Horizont und begrenzter Kapazität im Allgemeinen nicht. Hier gemessen, nicht bewiesen. | Regler „Horizont“, „Bestellgrenze“ |
+| **(s, S) als Messbefund** | Nach Feinberg ist (s, S) unter Rückstand, Lieferzeit null, konvexen Kosten, positiven Stückkosten und unbeschränkter Bestellmenge optimal (die Demo rechnet ohne Stückkosten); bei endlichem Horizont und begrenzter Kapazität im Allgemeinen nicht. Hier gemessen, nicht bewiesen. | Regler „Horizont“, „Bestellgrenze“ |
 | **EOQ-Zahlen gelten deterministisch** | Im Modell der Demo weichen sie ab (Tab EOQ). | Tab EOQ |
 """
 )
@@ -485,7 +487,7 @@ $$C(Q) = \frac{K D}{Q} + \frac{h Q}{2}, \qquad Q^{*} = \sqrt{\frac{2 K D}{h}}, \
 
 $$g_{T,S} = \frac{1}{T}\left( K\,\Pr(D_T > 0) + \sum_{t=0}^{T-1} \mathbb{E}\, G(S - D_t) \right)$$
 
-**Literatur.** Feinberg, E. A.: Optimality Conditions for Inventory Control, arXiv:1606.00957 (2016; Volltext gelesen, Abschnitte 1 und 4): Satz von Scarf unter Rückstand, Lieferzeit null, i. i. d. Nachfrage, konvexen Kosten und unbeschränkter Bestellmenge. Scarf (1959/60) selbst ist nicht gelesen, nur über Feinberg zitiert. Die EOQ-Formel ist eine Lehrbuchformel, hier durch Ableiten und Aufzählung nachgerechnet.
+**Literatur.** Feinberg, E. A.: Optimality Conditions for Inventory Control, arXiv:1606.00957 (2016; Volltext gelesen, Abschnitte 1 und 4): Satz von Scarf unter Rückstand, Lieferzeit null, i. i. d. Nachfrage, konvexen Kosten, positiven Stückkosten und unbeschränkter Bestellmenge (die Demo rechnet ohne Stückkosten). Scarf (1959/60) selbst ist nicht gelesen, nur über Feinberg zitiert. Die EOQ-Formel ist eine Lehrbuchformel, hier durch Ableiten und Aufzählung nachgerechnet.
         """
     )
 

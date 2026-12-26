@@ -102,13 +102,13 @@ def build_sS_over_K(sweep):
 
 
 def build_lot_vs_eoq(sweep, mu, h):
-    """Losgröße S - s der DP gegen die EOQ-Menge sqrt(2 K mu / h)."""
+    """Mindestbestellmenge S - s der DP gegen die EOQ-Menge sqrt(2 K mu / h)."""
     K = sweep.K
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=K, y=np.sqrt(2 * K * mu / h), mode="lines", name="EOQ-Menge √(2 K μ / h)", line=dict(color=C.COLOR_EOQ, width=3)))
     fig.add_trace(go.Scatter(x=K, y=sweep.lot, mode="lines+markers", name="S - s der DP", line=dict(color=C.COLOR_DP, width=2), marker=dict(size=4), line_shape="hv"))
     fig.update_xaxes(title_text="Fixkosten K")
-    fig.update_yaxes(title_text="Menge je Bestellung")
+    fig.update_yaxes(title_text="Menge (Stück)")
     return _base(fig, 320)
 
 
@@ -173,10 +173,10 @@ def build_eoq_curve(Kv, mu, h, f):
 
 
 def build_lot_curve(lots, pct):
-    """Mehrkosten gegenüber der besten Politik je Losgröße S - s (bestes s je Q), Modell der Demo."""
+    """Mehrkosten gegenüber der besten Politik je Mindestbestellmenge S - s (bestes s je Q), Modell der Demo."""
     fig = go.Figure(go.Scatter(x=lots, y=pct, mode="lines+markers", line=dict(color=C.COLOR_DP, width=3), marker=dict(size=5),
-                               hovertemplate="Losgröße %{x}: +%{y:.2f} %<extra></extra>"))
-    fig.update_xaxes(title_text="Losgröße S - s")
+                               hovertemplate="S − s = %{x}: +%{y:.2f} %<extra></extra>"))
+    fig.update_xaxes(title_text="Mindestbestellmenge S − s")
     fig.update_yaxes(title_text="Mehrkosten gegenüber der DP (%)", rangemode="tozero")
     return _base(fig, 300)
 

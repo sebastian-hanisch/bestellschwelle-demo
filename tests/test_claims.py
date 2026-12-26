@@ -240,7 +240,7 @@ def test_deterministic_eoq_numbers():
 
 
 def test_lot_and_parameter_errors_in_the_model_of_the_demo():
-    """20 Zellen (Lieferzeit 0 bis 3, K = 2, 5, 10, 20, 30, p/h = 9): halbe Losgröße +2,4 bis +19,5 %, doppelte +5,1 bis +23,8 %, Politik für 2 K
+    """20 Zellen (Lieferzeit 0 bis 3, K = 2, 5, 10, 20, 30, p/h = 9): halbe Mindestbestellmenge S − s +2,4 bis +19,5 %, doppelte +5,1 bis +23,8 %, Politik für 2 K
     +1,1 bis +6,7 %, für K / 2 0,0 bis 6,5 %, bezogen auf die Mehrkosten durch Fixkosten (Politik für 2 K) +3,9 bis +11,0 %."""
     half, dbl, x2, h2, extra = [], [], [], [], []
     for L in range(4):
@@ -259,7 +259,7 @@ def test_lot_and_parameter_errors_in_the_model_of_the_demo():
 
 
 def test_cost_over_lot_size_is_flat_around_the_optimum():
-    """Lieferzeit 1, K = 10, p/h = 9: Losgröße 7 und 9 höchstens 0,1 % über dem Optimum, 5: +5,0 %, 11: +2,6 %, 3: +20,9 % (ungerade Losgrößen)."""
+    """Lieferzeit 1, K = 10, p/h = 9: S − s = 7 und 9 höchstens 0,1 % über dem Optimum, 5: +5,0 %, 11: +2,6 %, 3: +20,9 % (ungerade Werte)."""
     model = ev.model_for(1, 9, 40)
     g = D.rvi(model, 10.0)[0]
     costs = ev.lot_costs(model, 10.0, lots=[3, 5, 7, 9, 11])
