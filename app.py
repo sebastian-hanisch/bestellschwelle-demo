@@ -307,7 +307,7 @@ with tab_val:
 # ================================================================================================================ Tab: Über K
 with tab_k:
     st.subheader("🔬 Experiment 3: Wie groß ist die Lücke über K und Lieferzeit?")
-    with st.spinner("Rechnet das K-Raster für alle vier Lieferzeiten (unter einer Sekunde, dann zwischengespeichert) ..."):
+    with st.spinner("Rechnet das K-Raster für alle vier Lieferzeiten (beim ersten Mal wenige Sekunden, dann zwischengespeichert) ..."):
         sweeps = [_sweep(l_, settings.ph, settings.Q) for l_ in range(C.L_MIN, C.L_MAX + 1)]
         stars = [_kstar(l_, settings.ph, settings.Q) for l_ in range(C.L_MIN, C.L_MAX + 1)]
     st.markdown(f"Mehrkosten der besten Base-Stock-Politik gegenüber der DP in %, bei p/h = {settings.ph} (Bestellgrenze {settings.Q}).")
@@ -347,7 +347,7 @@ with tab_k:
 # ================================================================================================================ Tab: Alle (s,S)
 with tab_enum:
     st.subheader("Alle Paare (s, S) im Vergleich")
-    with st.spinner("Bewertet 1.755 Paare (s, S) exakt, etwa eine halbe Sekunde, dann zwischengespeichert ..."):
+    with st.spinner("Bewertet 1.755 Paare (s, S) exakt, beim ersten Mal ein bis zwei Sekunden, dann zwischengespeichert ..."):
         parts = _sS_parts(settings.L, settings.ph, settings.Q)
     en = ev.enumeration(model, settings.K, parts)
     st.markdown(
@@ -385,7 +385,7 @@ with tab_eoq:
 
     st.subheader("Im Modell der Demo (zufällige Nachfrage)")
     if settings.K > 0:
-        with st.spinner("Bewertet alle Mindestbestellmengen S − s = 1 bis 30 mit bestem s (etwa eine halbe Sekunde, dann zwischengespeichert) ..."):
+        with st.spinner("Bewertet alle Mindestbestellmengen S − s = 1 bis 30 mit bestem s (beim ersten Mal etwa eine Sekunde, dann zwischengespeichert) ..."):
             lot_p = _lot_parts(settings.L, settings.ph, settings.Q)
         best_lot = ev.best_s_per_lot(lot_p, settings.K)
         g_best = min(v_[0] for v_ in best_lot.values())

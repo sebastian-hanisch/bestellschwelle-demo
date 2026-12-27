@@ -20,7 +20,6 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
-from numpy.lib.stride_tricks import sliding_window_view
 
 from bsw_cost import period_cost_G
 from bsw_demand import lead_demand, poisson_pmf
@@ -80,6 +79,14 @@ def build_model(spec: ModelSpec) -> Model:
     return Model(spec)
 
 
+@lru_cache(maxsize=64)
+def window_index(n: int, Q: int) -> np.ndarray:
+    """Je Position i die Indizes i ... i + Q - 1 (für die Fenster in `backup`; einmal je Größe gebaut, weil die Wertiteration `backup` sehr oft aufruft)."""
+    idx = np.arange(n)[:, None] + np.arange(Q)
+    idx.setflags(write=False)
+    return idx
+
+
 def backup(W: np.ndarray, K: float, Q: int) -> tuple[np.ndarray, np.ndarray]:
     """Eine Bestell-Entscheidung je Position. v[i] = min(W[i], K + min_{1 <= q <= Q} W[i + q]); q[i] = 0, wenn nicht bestellt wird.
 
@@ -87,7 +94,7 @@ def backup(W: np.ndarray, K: float, Q: int) -> tuple[np.ndarray, np.ndarray]:
     W = np.asarray(W, dtype=float)
     n = len(W)
     padded = np.concatenate([W[1:], np.full(Q, np.inf)])
-    windows = sliding_window_view(padded, Q)[:n]
+    windows = padded[window_index(n, Q)]
     j = windows.argmin(axis=1)
     c = K + windows[np.arange(n), j]
     order = c < W - TIE

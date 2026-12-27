@@ -29,6 +29,33 @@ def pol_base_stock(model: Model, S: int) -> np.ndarray:
 
 _PI_CACHE: dict = {}
 
+# Größtes Gleichungssystem, das an np.linalg.solve geht. Ab 100 Unbekannten verteilt OpenBLAS (in den numpy-Paketen) die Lösung auf alle Kerne des Rechners.
+# Bei Matrizen dieser Größe kostet das Abstimmen der Threads dann ein Vielfaches der Rechnung (gemessen auf 16 Threads unter Last: rund 0,2 s statt
+# unter 1 ms je Lösung), und die App löst beim ersten Aufruf einige tausend solcher Systeme.
+SOLVE_MAX = 99
+
+
+def solve_unthreaded(A: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Löst A x = b wie np.linalg.solve, gibt an LAPACK aber höchstens SOLVE_MAX Unbekannte weiter.
+
+    Die überzähligen ersten Unbekannten werden vorher mit Gauß-Schritten (Zeilenvertauschung nach dem größten Betrag) eliminiert und danach rückwärts
+    eingesetzt. A und b bleiben unverändert."""
+    A, b = np.array(A, dtype=float), np.array(b, dtype=float)
+    n = len(b)
+    first = max(0, n - SOLVE_MAX)
+    for k in range(first):
+        p = k + int(np.argmax(np.abs(A[k:, k])))
+        A[[k, p]] = A[[p, k]]
+        b[[k, p]] = b[[p, k]]
+        factor = A[k + 1:, k] / A[k, k]
+        A[k + 1:, k + 1:] -= np.outer(factor, A[k, k + 1:])
+        b[k + 1:] -= factor * b[k]
+    x = np.zeros(n)
+    x[first:] = np.linalg.solve(A[first:, first:], b[first:])
+    for k in range(first - 1, -1, -1):
+        x[k] = (b[k] - (A[k, k + 1:] * x[k + 1:]).sum()) / A[k, k]
+    return x
+
 
 def stationary_distribution(model: Model, q: np.ndarray) -> np.ndarray:
     """Stationäre Verteilung der Position unter der Politik q (eine rückkehrende Klasse; die Wahrscheinlichkeit transienter Positionen ist 0).
@@ -46,7 +73,7 @@ def stationary_distribution(model: Model, q: np.ndarray) -> np.ndarray:
     A[-1, :] = 1.0
     b = np.zeros(model.n)
     b[-1] = 1.0
-    pi = np.linalg.solve(A, b)
+    pi = solve_unthreaded(A, b)
     pi = np.maximum(pi, 0.0)
     pi = pi / pi.sum()
     pi.setflags(write=False)
